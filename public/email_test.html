@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Sender Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --input-bg: #334155;
+            --success: #22c55e;
+            --error: #ef4444;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            padding: 2rem;
+            background: var(--card-bg);
+            border-radius: 1rem;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        h1 {
+            font-size: 1.875rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            text-align: center;
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            color: var(--text-muted);
+            text-align: center;
+            margin-bottom: 2rem;
+            font-size: 0.875rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background-color: var(--input-bg);
+            border: 1px solid transparent;
+            border-radius: 0.5rem;
+            color: var(--text-main);
+            font-size: 1rem;
+            transition: all 0.2s;
+            box-sizing: border-box;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+        }
+
+        button {
+            width: 100%;
+            padding: 0.75rem;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        #status {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-size: 0.875rem;
+            display: none;
+            border: 1px solid transparent;
+        }
+
+        .success {
+            display: block !important;
+            background-color: rgba(34, 197, 94, 0.1);
+            color: var(--success);
+            border-color: rgba(34, 197, 94, 0.2) !important;
+        }
+
+        .error {
+            display: block !important;
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--error);
+            border-color: rgba(239, 68, 68, 0.2) !important;
+        }
+
+        .preview-link {
+            display: block;
+            margin-top: 0.5rem;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .preview-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Email Sender Pro</h1>
+        <p class="subtitle">Quickly send emails via SMTP server</p>
+        
+        <form id="emailForm">
+            <div style="margin-bottom: 2rem; padding: 1rem; background: rgba(255,255,255,0.05); border-radius: 0.5rem; border: 1px dashed rgba(255,255,255,0.1);">
+                <label style="color: var(--primary); font-weight: 600; margin-bottom: 1rem; display: block;">SMTP Settings (Real Transporter)</label>
+                <div class="form-group">
+                    <label for="provider">Provider</label>
+                    <select id="provider" style="width: 100%; padding: 0.75rem; background: var(--input-bg); color: white; border: none; border-radius: 0.5rem;">
+                        <option value="env">Use .env settings</option>
+                        <option value="gmail">Gmail</option>
+                        <option value="outlook">Outlook / Hotmail</option>
+                        <option value="ethereal">Ethereal (Mock/Test)</option>
+                        <option value="custom">Custom SMTP</option>
+                    </select>
+                </div>
+                <div id="customSettings" style="display: none;">
+                    <div class="form-group">
+                        <label for="smtp_user">Email Address (User)</label>
+                        <input type="email" id="smtp_user" placeholder="your-email@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label for="smtp_pass">Password / App Password</label>
+                        <input type="password" id="smtp_pass" placeholder="••••••••••••">
+                    </div>
+                    <div id="advancedSmtp" style="display: none;">
+                        <div class="form-group">
+                            <label for="smtp_host">Host</label>
+                            <input type="text" id="smtp_host" placeholder="smtp.example.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="smtp_port">Port</label>
+                            <input type="number" id="smtp_port" placeholder="587">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="to">To Email</label>
+                <input type="email" id="to" name="to" placeholder="recipient@example.com" required>
+            </div>
+            <div class="form-group">
+                <label for="subject">Subject</label>
+                <input type="text" id="subject" name="subject" placeholder="Enter subject" required>
+            </div>
+            <div class="form-group">
+                <label for="message">Message</label>
+                <textarea id="message" name="message" rows="5" placeholder="Type your message here..." required></textarea>
+            </div>
+            <button type="submit" id="sendBtn">Send Email</button>
+        </form>
+
+        <div id="status"></div>
+    </div>
+
+    <script>
+        const form = document.getElementById('emailForm');
+        const status = document.getElementById('status');
+        const sendBtn = document.getElementById('sendBtn');
+        const providerSelect = document.getElementById('provider');
+        const customSettings = document.getElementById('customSettings');
+        const advancedSmtp = document.getElementById('advancedSmtp');
+
+        providerSelect.addEventListener('change', () => {
+            const val = providerSelect.value;
+            customSettings.style.display = (val === 'env') ? 'none' : 'block';
+            advancedSmtp.style.display = (val === 'custom') ? 'block' : 'none';
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const to = document.getElementById('to').value;
+            const subject = document.getElementById('subject').value;
+            const text = document.getElementById('message').value;
+
+            // Prepare SMTP Config
+            let smtpConfig = null;
+            if (providerSelect.value !== 'env') {
+                smtpConfig = {
+                    provider: providerSelect.value,
+                    user: document.getElementById('smtp_user').value,
+                    pass: document.getElementById('smtp_pass').value
+                };
+                if (providerSelect.value === 'custom') {
+                    smtpConfig.host = document.getElementById('smtp_host').value;
+                    smtpConfig.port = document.getElementById('smtp_port').value;
+                }
+            }
+
+            sendBtn.textContent = 'Sending...';
+            sendBtn.disabled = true;
+            status.style.display = 'none';
+
+            try {
+                const response = await fetch('/send-email', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ to, subject, text, smtpConfig })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    status.className = 'success';
+                    status.innerHTML = `<strong>Success!</strong> ${data.message}`;
+                    if (data.previewUrl) {
+                        status.innerHTML += `<br><a href="${data.previewUrl}" target="_blank" class="preview-link">View Test Message Preview</a>`;
+                    }
+                    form.reset();
+                } else {
+                    status.className = 'error';
+                    status.textContent = `Error: ${data.error || 'Failed to send'}`;
+                }
+            } catch (err) {
+                status.className = 'error';
+                status.textContent = 'Network error. Make sure the server is running.';
+            } finally {
+                sendBtn.textContent = 'Send Email';
+                sendBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>

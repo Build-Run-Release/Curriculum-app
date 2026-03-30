@@ -1,0 +1,25 @@
+<%- include('partials/header') %>
+<header class="page-header">
+    <h1><%= weekTitle %></h1>
+</header>
+<div class="days-list">
+    <% days.forEach(day => { %>
+    <div class="day-card <%= day.user_completed ? 'completed' : '' %> <%= day.day_type %>">
+        <div class="day-header">
+            <span class="day-name"><%= day.name %></span>
+            <span class="day-type-badge"><%= (day.day_type || '').replace('_', ' ') %></span>
+            <% if (day.user_completed) { %>
+                <span class="completed-badge">✓ Done</span>
+            <% } %>
+        </div>
+        <h3><%= day.title %></h3>
+        <div class="day-meta">
+            <span>⏱ <%= day.estimated_minutes %> min</span>
+        </div>
+        <a href="/day/<%= day.id %>" class="btn btn-secondary">
+            <%= day.user_completed ? 'Review' : 'Start' %>
+        </a>
+    </div>
+    <% }) %>
+</div>
+<%- include('partials/footer') %>

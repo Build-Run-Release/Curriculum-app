@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fullstack Mastery Curriculum</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="brand">Deep Mastery</a>
+
+            <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation" aria-controls="navMenu" aria-expanded="false">
+                ☰
+            </button>
+
+            <ul class="nav-links" id="navMenu">
+                <% if (user) { %>
+                    <li><a href="/">Dashboard</a></li>
+                    <li><a href="/flashcards">Flashcards</a></li>
+                    <li><a href="/progress">Progress</a></li>
+                <% } else { %>
+                    <li><a href="/login">Login</a></li>
+                    <li><a href="/signup">Create account</a></li>
+                <% } %>
+            </ul>
+
+            <div class="user-area">
+                <% if (user) { %>
+                    <% const initial = (user.displayName || user.email || '?').toString().trim().slice(0, 1).toUpperCase(); %>
+                    <details class="user-menu">
+                        <summary>
+                            <span class="user-avatar"><%= initial %></span>
+                            <span class="user-name"><%= user.displayName %></span>
+                        </summary>
+                        <div class="user-dropdown">
+                            <a class="dropdown-item" href="/progress">My progress</a>
+                            <a class="dropdown-item" href="/mail">Mail</a>
+                            <a class="dropdown-item" href="/account/password">Change password</a>
+                            <form action="/logout" method="POST">
+                                <button type="submit">Logout</button>
+                            </form>
+                        </div>
+                    </details>
+                <% } %>
+            </div>
+        </div>
+    </nav>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggle = document.getElementById('navToggle');
+            const navbar = document.querySelector('.navbar');
+            if (!toggle || !navbar) return;
+
+            toggle.addEventListener('click', () => {
+                const isOpen = navbar.classList.contains('nav-open');
+                navbar.classList.toggle('nav-open');
+                toggle.setAttribute('aria-expanded', String(!isOpen));
+            });
+        });
+    </script>
+    <main class="container">

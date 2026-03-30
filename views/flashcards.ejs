@@ -1,0 +1,47 @@
+<%- include('partials/header') %>
+
+<div class="flashcards-page">
+    <header class="page-header">
+        <h1>Flashcard Review</h1>
+        <p><%= cards.length %> cards due today</p>
+    </header>
+    
+    <div class="flashcard-container">
+        <% if (cards.length === 0) { %>
+            <div class="completion-message">
+                <h2>🎉 All Caught Up!</h2>
+                <p>No flashcards due. Check back tomorrow.</p>
+                <a href="/" class="btn btn-primary">Back to Dashboard</a>
+            </div>
+        <% } else { %>
+            <% cards.forEach((card, index) => { %>
+            <div class="flashcard" data-card-id="<%= card.id %>">
+                <div class="flashcard-progress"><%= index + 1 %> / <%= cards.length %></div>
+                
+                <div class="flashcard-question">
+                    <h3><%= card.question %></h3>
+                    <% if (card.code_context) { %>
+                    <pre class="code-context"><code><%= card.code_context %></code></pre>
+                    <% } %>
+                </div>
+                
+                <button class="btn btn-secondary show-answer-btn">Show Answer</button>
+                
+                <div class="flashcard-answer hidden">
+                    <p><%= card.answer %></p>
+                    
+                    <div class="rating-buttons">
+                        <p>How well did you know this?</p>
+                        <button class="rating-btn again" data-rating="1">Again<br><small>1 day</small></button>
+                        <button class="rating-btn hard" data-rating="2">Hard<br><small>2 days</small></button>
+                        <button class="rating-btn good" data-rating="3">Good<br><small>4 days</small></button>
+                        <button class="rating-btn easy" data-rating="4">Easy<br><small>7 days</small></button>
+                    </div>
+                </div>
+            </div>
+            <% }) %>
+        <% } %>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,40 @@
+<%- include('partials/header') %>
+
+<div class="progress-page">
+    <header class="page-header">
+        <h1>Learning Progress</h1>
+    </header>
+    
+    <div class="progress-overview">
+        <% 
+        let currentPhase = '';
+        let currentMonth = '';
+        %>
+        
+        <% progress.forEach(row => { %>
+            <% if (row.phase_name !== currentPhase) { %>
+                <% currentPhase = row.phase_name; %>
+                <h2 class="phase-header"><%= currentPhase %></h2>
+            <% } %>
+            
+            <% if (row.month_name !== currentMonth) { %>
+                <% currentMonth = row.month_name; %>
+                <h3 class="month-header"><%= currentMonth %></h3>
+            <% } %>
+            
+            <div class="week-progress">
+                <div class="week-info">
+                    <span class="week-title"><%= row.week_title %></span>
+                    <span class="week-stats">
+                        <%= row.completed_days %> / <%= row.total_days %> days
+                    </span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: <%= (row.total_days > 0 ? (row.completed_days / row.total_days * 100) : 0) %>%;"></div>
+                </div>
+            </div>
+        <% }) %>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

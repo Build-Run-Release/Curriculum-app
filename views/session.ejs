@@ -1,0 +1,140 @@
+<%- include('partials/header') %>
+<div
+    class="session-container"
+    data-day-id="<%= day.id %>"
+    data-session-id="<%= session ? session.id : '' %>"
+>
+    <nav class="breadcrumb">
+        <a href="/">Dashboard</a> / 
+        <a href="/week/<%= day.week_id %>"><%= day.week_title %></a> /
+        <span><%= day.name %></span>
+    </nav>
+
+    <header class="session-header">
+        <h1><%= day.title %></h1>
+        <div class="session-controls">
+            <span class="duration">⏱ <%= day.estimated_minutes %> min</span>
+            <div id="timer-display" class="timer">00:00:00</div>
+            <button id="timer-btn" class="btn btn-secondary btn-small">Start Timer</button>
+        </div>
+    </header>
+
+    <article class="content card">
+        <div class="markdown-body">
+            <%- marked.parse(day.content_markdown || '') %>
+        </div>
+    </article>
+
+    <!-- HELP SECTION -->
+    <% 
+        let resourceList = [];
+        try {
+            if (day.resources) {
+                resourceList = JSON.parse(day.resources);
+            }
+        } catch (e) {
+            // This logs to the SERVER terminal
+            console.error('EJS ERROR: Failed to parse resources for day', day.id);
+            console.error('Value type:', typeof day.resources);
+            console.error('Value:', day.resources);
+            console.error('Error:', e.message);
+        }
+    %>
+    <% if (day.solution_code || resourceList.length > 0) { %>
+        <section class="help-section">
+            <button id="toggle-help-btn" class="btn btn-secondary btn-full">
+                💡 Struggling? Get Help & Resources
+            </button>
+            <div id="help-content" class="card hidden help-content">
+                <% if (resourceList.length > 0) { %>
+                        <h4>Helpful Resources</h4>
+                        <ul class="resource-list">
+                            <% resourceList.forEach(res => { %>
+                                <li><a href="<%= res.url %>" target="_blank">🔗 <%= res.label %></a></li>
+                            <% }) %>
+                        </ul>
+                <% } %>
+
+                <% if (day.solution_code) { %>
+                    <h4 class="mt-4">Reference Solution</h4>
+                    <pre class="code-block"><code><%= day.solution_code %></code></pre>
+                <% } %>
+            </div>
+        </section>
+    <% } %>
+
+    <!-- FATIGUE CHECK -->
+    <section id="fatigue-check" class="card <%= session && session.completed ? 'hidden' : '' %>">
+        <h3>Pre-Session Fatigue Check</h3>
+        <p>How is your energy level right now? (1 = Exhausted, 10 = Flow State)</p>
+        <div class="fatigue-scale">
+            <% for(let i=1; i<=10; i++) { %>
+                <button class="fatigue-btn" data-level="<%= i %>"><%= i %></button>
+            <% } %>
+        </div>
+        <div id="fatigue-message" class="fatigue-message hidden"></div>
+        <button id="start-session-btn" class="btn btn-primary hidden">Begin Session</button>
+    </section>
+
+    <!-- COMPLETION FORM -->
+    <section id="completion-form" class="card <%= (session && !session.completed) ? '' : 'hidden' %>">
+        <h3>Complete Session</h3>
+        <form id="session-form">
+            <div class="form-group">
+                <label>Post-Session Energy Level (1-10)</label>
+                <div class="fatigue-scale">
+                    <% for(let i=1; i<=10; i++) { %>
+                        <input type="radio" name="fatigue_after" value="<%= i %>" id="fa-<%= i %>" class="hidden">
+                        <label for="fa-<%= i %>" class="fatigue-btn"><%= i %></label>
+                    <% } %>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Notes / Reflections</label>
+                <textarea name="notes" placeholder="What did you learn? What was hard?" rows="4"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Struggle Areas (for flashcard targeting)</label>
+                <input type="text" name="struggle_areas" placeholder="e.g., closures, recursion">
+            </div>
+
+            <button type="submit" class="btn btn-success">Complete Session & Register Progress</button>
+        </form>
+    </section>
+
+    <% if (session && session.completed) { %>
+        <div class="card completion-status success">
+            <h3>✅ Session Completed</h3>
+            <p>Completed on: <%= new Date(session.date).toLocaleDateString() %></p>
+            <p>Energy After: <%= session.fatigue_after %>/10</p>
+            <% if (session.notes) { %>
+                <p><strong>Notes:</strong> <%= session.notes %></p>
+            <% } %>
+        </div>
+    <% } %>
+</div>
+
+<script>
+    const sessionContainer = document.querySelector('.session-container');
+    window.dayId = sessionContainer ? Number(sessionContainer.dataset.dayId) : null;
+    window.sessionId =
+        sessionContainer && sessionContainer.dataset.sessionId
+            ? Number(sessionContainer.dataset.sessionId)
+            : null;
+
+    // Toggle Help Section
+    const helpBtn = document.getElementById('toggle-help-btn');
+    const helpContent = document.getElementById('help-content');
+    if (helpBtn && helpContent) {
+        helpBtn.addEventListener('click', () => {
+            helpContent.classList.toggle('hidden');
+            helpBtn.textContent = helpContent.classList.contains('hidden') 
+                ? '💡 Struggling? Get Help & Resources' 
+                : '📖 Close Help Section';
+        });
+    }
+</script>
+
+<%- include('partials/footer') %>

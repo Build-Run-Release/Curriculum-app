@@ -1,0 +1,7 @@
+{
+  "/learn/[path]/page": "app/learn/[path]/page.js",
+  "/auth/page": "app/auth/page.js",
+  "/challenge/page": "app/challenge/page.js",
+  "/page": "app/page.js",
+  "/donate/page": "app/donate/page.js"
+}

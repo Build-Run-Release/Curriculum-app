@@ -1,0 +1,248 @@
+// Project DeepStack - Database Schema
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// User Management with Tiered Access Control
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  username  String   @unique
+  name      String?
+  avatar    String?
+  bio       String?
+  
+  // Tiered Access Control
+  tier       String   @default("FREE")  // FREE, PRO_ACCELERATOR, ARCHITECT_MASTERY
+  tierExpiry DateTime?
+  
+  // Learning Progress Tracking
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Learning Progress
+  progress     UserProgress[]
+  submissions  Submission[]
+  donations    Donation[]
+  collaborations Collaboration[]
+  earnedBadges   EarnedBadge[] @relation("earnedBadgeRelation")
+  
+  // Scholarship Token Relations
+  donorTokens     ScholarshipToken[] @relation("donorRelation")
+  recipientTokens ScholarshipToken[] @relation("recipientRelation")
+  
+  @@map("users")
+}
+
+// User Tier String for Access Control (SQLite doesn't support enums)
+// Possible values: FREE, PRO_ACCELERATOR, ARCHITECT_MASTERY
+
+// Learning Paths - Enhanced with Tiered Access Control
+model Path {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  title       String
+  description String
+  icon        String
+  color       String
+  difficulty  String   // beginner, intermediate, advanced, expert
+  estimatedHours Int
+  order       Int      @default(0)
+  
+  // Tiered Access Control
+  requiredTier String   @default("FREE")  // FREE, PRO_ACCELERATOR, ARCHITECT_MASTERY
+  isPremium   Boolean @default(false)
+  
+  // Relations
+  challenges  Challenge[]
+  progress    UserProgress[]
+  
+  @@map("paths")
+}
+
+// Enhanced Challenge model with curriculum integration
+model Challenge {
+  id          String   @id @default(cuid())
+  pathId      String
+  weekId      Int      // Week number in curriculum
+  dayId       Int      // Day number in week
+  title       String
+  description String
+  content     String   // JSON with challenge details
+  difficulty  String
+  tags        String   // security, optimization, scalability
+  dayType     String   // preview, faded_guidance, review, challenge, workshop
+  
+  // Performance Requirements
+  maxBundleSize    Int?    // KB
+  maxExecutionTime Int?    // ms
+  securityLevel     String? // low, medium, high
+  
+  // Curriculum content
+  starterCode   String?
+  solutionCode  String?
+  learningObjectives String   // JSON array
+  successCriteria   String   // JSON array
+  resources     String   // JSON array of resource URLs
+  
+  // Relations
+  path       Path         @relation(fields: [pathId], references: [id])
+  submissions Submission[]
+  badges     Badge[]
+  
+  @@map("challenges")
+}
+
+// Enhanced User Progress Tracking with Module-Level Granularity
+model UserProgress {
+  id           String   @id @default(cuid())
+  userId       String
+  pathId       String
+  moduleId     String?  // Week or module identifier
+  challengeId  String?  // Specific lesson/challenge identifier
+  
+  // Progress States
+  status       String   @default("NOT_STARTED")  // NOT_STARTED, IN_PROGRESS, PAUSED, COMPLETED, REVIEWED
+  
+  // Time Tracking for Resume Feature
+  startedAt    DateTime @default(now())
+  lastAccessedAt DateTime @default(now())
+  completedAt  DateTime?
+  timeSpent    Int?      // Total minutes spent on this module
+  
+  // Performance Metrics
+  masteryLevel String   // novice, apprentice, journeyman, master, grandmaster
+  score        Float?   // 0-100
+  attempts     Int?     // Number of attempts
+  
+  // Progress Persistence Data
+  bookmarkPosition String?  // Exact position in content (scroll position, video timestamp, etc.)
+  notes         String?  // User's personal notes
+  isBookmarked  Boolean @default(false)
+  
+  user User @relation(fields: [userId], references: [id])
+  path Path @relation(fields: [pathId], references: [id])
+  
+  @@unique([userId, pathId, moduleId])
+  @@map("user_progress")
+}
+
+// Progress Status String for SQLite compatibility
+// Possible values: NOT_STARTED, IN_PROGRESS, PAUSED, COMPLETED, REVIEWED
+
+// Code Submissions
+model Submission {
+  id          String   @id @default(cuid())
+  userId      String
+  challengeId String
+  code        String   // User's solution
+  bundleSize  Int      // KB
+  execTime    Int      // ms
+  
+  // Evaluation Results
+  passed       Boolean
+  score        Float
+  feedback     String? // JSON with detailed feedback
+  securityIssues String   // Detected anti-patterns
+  
+  createdAt   DateTime @default(now())
+  
+  user      User      @relation(fields: [userId], references: [id])
+  challenge Challenge @relation(fields: [challengeId], references: [id])
+  badges    EarnedBadge[]
+  
+  @@map("submissions")
+}
+
+// Badge System
+model Badge {
+  id          String   @id @default(cuid())
+  challengeId String
+  name        String
+  description String
+  icon        String
+  type        String   // completion, optimization, security, collaboration
+  
+  challenge Challenge @relation(fields: [challengeId], references: [id])
+  earned    EarnedBadge[]
+  
+  @@map("badges")
+}
+
+model EarnedBadge {
+  id           String   @id @default(cuid())
+  userId       String
+  badgeId      String
+  submissionId String
+  earnedAt     DateTime @default(now())
+  
+  user       User       @relation("earnedBadgeRelation", fields: [userId], references: [id])
+  submission  Submission @relation(fields: [submissionId], references: [id])
+  badge      Badge      @relation(fields: [badgeId], references: [id])
+  
+  @@unique([userId, badgeId])
+  @@map("earned_badges")
+}
+
+// Donation System
+model Donation {
+  id          String  @id @default(cuid())
+  userId      String?
+  amount      Float
+  currency    String  @default("USD")
+  purpose     String  // servers, cdn, api_credits, scholarships
+  isAnonymous Boolean @default(false)
+  message     String?
+  createdAt   DateTime @default(now())
+  
+  user User? @relation(fields: [userId], references: [id])
+  
+  @@map("donations")
+}
+
+// Scholarship Tokens
+model ScholarshipToken {
+  id          String   @id @default(cuid())
+  donorId     String
+  recipientId String?
+  message     String?
+  value       Float    // USD equivalent
+  status      String   // available, awarded, expired
+  createdAt   DateTime @default(now())
+  awardedAt   DateTime?
+  expiresAt   DateTime
+  
+  donor     User  @relation("donorRelation", fields: [donorId], references: [id])
+  recipient User? @relation("recipientRelation", fields: [recipientId], references: [id])
+  
+  @@map("scholarship_tokens")
+}
+
+// Collaborative Programming
+model Collaboration {
+  id         String   @id @default(cuid())
+  userId     String
+  sessionId  String   // YJS document ID
+  startedAt  DateTime @default(now())
+  endedAt    DateTime?
+  
+  user User @relation(fields: [userId], references: [id])
+  
+  @@map("collaborations")
+}
+
+// System Analytics
+model Analytics {
+  id          String   @id @default(cuid())
+  eventType   String   // submission, collaboration, donation
+  userId      String?
+  metadata    String?   // JSON with event details
+  timestamp   DateTime @default(now())
+  
+  @@map("analytics")
+}

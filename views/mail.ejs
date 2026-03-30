@@ -1,0 +1,53 @@
+<%- include('partials/header') %>
+
+<div class="dashboard">
+    <div class="card">
+        <header class="page-header">
+            <h1>Mail</h1>
+            <p class="subtitle">Messages are stored locally in your outbox (no external email provider).</p>
+        </header>
+
+        <% if (!mails || mails.length === 0) { %>
+            <div class="completion-message">
+                <h2>No mail yet</h2>
+                <p>Use “Forgot password” if you want to test the reset flow.</p>
+            </div>
+        <% } else { %>
+            <div class="mail-list">
+                <% mails.forEach((mail) => { %>
+                    <article class="mail-item">
+                        <div class="mail-header">
+                            <h3 class="mail-subject"><%= mail.subject %></h3>
+                            <span class="mail-date"><%= new Date(mail.created_at).toLocaleString() %></span>
+                        </div>
+
+                        <pre class="mail-body"><code><%= mail.body_text %></code></pre>
+
+                        <% 
+                            let meta = {};
+                            try {
+                                meta = mail.meta_json ? JSON.parse(mail.meta_json) : {};
+                            } catch (e) {}
+                        %>
+
+                        <% if (meta && meta.resetLink) { %>
+                            <div class="mail-actions">
+                                <a class="btn btn-secondary" href="<%= meta.resetLink %>">Open reset link</a>
+                                <button
+                                    class="btn btn-full btn-outline"
+                                    onclick="navigator.clipboard && navigator.clipboard.writeText('<%= meta.resetLink %>')"
+                                    type="button"
+                                >
+                                    Copy link
+                                </button>
+                            </div>
+                        <% } %>
+                    </article>
+                <% }) %>
+            </div>
+        <% } %>
+    </div>
+</div>
+
+<%- include('partials/footer') %>
+

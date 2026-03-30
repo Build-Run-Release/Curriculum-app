@@ -1,0 +1,29 @@
+<%- include('partials/header') %>
+<div class="dashboard">
+    <header class="page-header">
+        <h1>Current Focus</h1>
+        <p class="subtitle"><%= (progress && progress.day) ? progress.day.phase_name : 'Not started' %></p>
+    </header>
+
+    <% if (progress && progress.day) { %>
+    <div class="current-session card">
+        <div class="card-header">
+            <span class="week-badge">Week <%= progress.currentWeek %></span>
+            <span class="day-badge"><%= progress.day.name %></span>
+        </div>
+        <h2><%= progress.day.title %></h2>
+        <div class="session-meta">
+            <span class="duration">⏱ <%= progress.day.estimated_minutes %> min</span>
+            <span class="type"><%= (progress.day.day_type || '').replace('_', ' ') %></span>
+            <% if (!progress.day.fatigue_ok) { %>
+                <span class="fatigue-warning">Low energy OK</span>
+            <% } %>
+        </div>
+        <div class="actions">
+            <a href="/day/<%= progress.day.id %>" class="btn btn-primary">Start Session</a>
+            <a href="/week/<%= progress.day.week_id %>" class="btn btn-secondary">View Week</a>
+        </div>
+    </div>
+    <% } %>
+</div>
+<%- include('partials/footer') %>
